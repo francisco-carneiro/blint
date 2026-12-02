@@ -349,7 +349,10 @@ def parse_relro(parsed_obj: lief.ELF.Binary) -> str:
         str: The RELRO protection level of the binary object.
     """
     test_stmt = parsed_obj.get(lief.ELF.Segment.TYPE.GNU_RELRO)
-    if isinstance(test_stmt, lief.lief_errors):
+    # LIEF 1.0 and 0.17.4 return ``None`` for a missing segment.  Keep
+    # accepting ``lief_errors`` as defensive compatibility; that path is
+    # covered by a synthetic fixture, not by a release that produced it.
+    if test_stmt is None or isinstance(test_stmt, lief.lief_errors):
         return "no"
     dynamic_tags = parsed_obj.get(lief.ELF.DynamicEntry.TAG.FLAGS)
     bind_now, now = False, False
